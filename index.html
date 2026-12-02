@@ -518,8 +518,8 @@
       </div>
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">股票代號 (4~6 碼)</label>
-          <input id="add-stock-code" type="text" inputmode="numeric" placeholder="例：2330、0050、2881" class="w-full px-3.5 py-2.5 rounded-lg subtle-surface border border-[var(--border-color)] text-sm focus:outline-none focus:border-[var(--text-main)] tap-target" />
+          <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">股票代號 (支援數字與英文，如 00679B、00631L)</label>
+          <input id="add-stock-code" type="text" inputmode="text" autocapitalize="characters" placeholder="例：2330、00679B、00631L" class="w-full px-3.5 py-2.5 rounded-lg subtle-surface border border-[var(--border-color)] text-sm focus:outline-none focus:border-[var(--text-main)] tap-target" />
         </div>
         <div>
           <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">股票名稱 (選填)</label>
@@ -625,7 +625,7 @@
       '0050':'元大台灣50','0056':'元大高股息','006208':'富邦台50','00631L':'元大台灣50正2',
       '00713':'元大台灣高息低波','00878':'國泰永續高股息','00881':'國泰台灣5G+','00891':'中信關鍵半導體',
       '00900':'富邦特選高股息30','00919':'群益台灣精選高息','00929':'復華台灣科技優息','00939':'統一台灣高息動能',
-      '00940':'元大台灣價值高息','00915':'凱基優選高股息30','00918':'大華優利高填息30','00679B':'元大美債20年',
+      '00940':'元大台灣價值高息','00915':'凱基優選高股息30','00918':'大華優利高填息30','00679B':'元大美債20年','00687B':'國泰20年美債','00937B':'群益ESG投等債20+','00632R':'元大台灣50反1','00757':'統一FANG+','00830':'國泰費城半導體',
       '1101':'台泥','1102':'亞泥','1216':'統一','1301':'台塑','1303':'南亞','1326':'台化','1402':'遠東新',
       '1504':'東元','1513':'中興電','1519':'華城','1605':'華新','1722':'台肥','1802':'台玻',
       '2002':'中鋼','2049':'上銀','2059':'川湖','2105':'正新','2207':'和泰車','2227':'裕日車',
@@ -971,9 +971,11 @@
 
     function generateReferenceSeries(code) {
       const preset = DEFAULT_STOCKS.find(s => s.code === code);
-      const baseClose = preset ? preset.baseClose : (100 + (parseInt(code, 10) % 400));
-      const prevClose = preset ? preset.prevClose : baseClose * 1.015;
       const seedBase = code.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+      const parsedNum = parseInt(code.replace(/[^0-9]/g, ''), 10);
+      const fallbackBase = 50 + ((!isNaN(parsedNum) ? parsedNum : seedBase) % 350);
+      const baseClose = preset ? preset.baseClose : fallbackBase;
+      const prevClose = preset ? preset.prevClose : baseClose * 1.015;
 
       const totalDays = 60;
       const dates = [];
@@ -1050,6 +1052,34 @@
         startObj.setDate(startObj.getDate() - 120);
         const start = startObj.toISOString().slice(0, 10);
 
+        // Fetch TAIEX (台灣加權指數) first so marketTrend is up-to-date
+        try {
+          const mUrl = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=TAIEX&start_date=${start}&end_date=${end}`;
+          const mResp = await fetch(mUrl);
+          if (mResp.ok) {
+            const mJson = await mResp.json();
+            if (mJson.status === 200 && Array.isArray(mJson.data) && mJson.data.length >= 2) {
+              const mRows = mJson.data.slice(-60);
+              const mCloses = mRows.map(r => Number(r.close)).filter(n => !isNaN(n) && n > 0);
+              if (mCloses.length >= 2) {
+                const lastP = mCloses[mCloses.length - 1];
+                const prevP = mCloses[mCloses.length - 2];
+                const ma20 = avgTail(mCloses, 20);
+                const chg = lastP - prevP;
+                const chgPct = prevP ? (chg / prevP) * 100 : 0;
+                state.market = {
+                  price: lastP,
+                  change: chg,
+                  changePct: chgPct,
+                  ma20: ma20 || lastP,
+                  trend: lastP >= (ma20 || lastP) ? 1 : -1,
+                  date: mRows[mRows.length - 1].date.replace(/-/g, '/')
+                };
+              }
+            }
+          }
+        } catch (e) {}
+
         let successCount = 0;
         await Promise.all(state.watchlist.map(async (item) => {
           try {
@@ -1107,6 +1137,9 @@
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const json = await resp.json();
           if (json && json.ok && Array.isArray(json.data)) {
+            if (json.market && typeof json.market.price === 'number') {
+              state.market = { ...state.market, ...json.market };
+            }
             json.data.forEach(row => {
               const code = String(row.code).trim();
               const series = generateReferenceSeries(code);
@@ -1695,7 +1728,7 @@
       document.getElementById('add-stock-code').addEventListener('input', async (e) => {
         const code = e.target.value.trim().toUpperCase();
         const nameInput = document.getElementById('add-stock-name');
-        if (/^[0-9A-Za-z]{4,6}$/.test(code)) {
+        if (/^[0-9A-Za-z]{2,8}$/.test(code)) {
           if (TW_STOCK_NAMES[code]) {
             nameInput.value = TW_STOCK_NAMES[code];
           } else {
@@ -1709,8 +1742,8 @@
 
       document.getElementById('btn-confirm-add-stock').addEventListener('click', async () => {
         const code = document.getElementById('add-stock-code').value.trim().toUpperCase();
-        if (!/^[0-9A-Za-z]{4,6}$/.test(code)) {
-          showToast('請輸入正確的 4~6 碼台股代號');
+        if (!/^[0-9A-Za-z]{2,8}$/.test(code)) {
+          showToast('請輸入正確的股票代號（2~8 碼英數字）');
           return;
         }
         if (state.watchlist.some(w => w.code === code)) {
