@@ -110,6 +110,10 @@
           <i data-lucide="activity" class="w-4 h-4 stroke-[1.75]"></i>
           <span>個股分析</span>
         </button>
+        <button data-tab="daily" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors tap-target">
+          <i data-lucide="newspaper" class="w-4 h-4 stroke-[1.75]"></i>
+          <span>每日重點</span>
+        </button>
         <button data-tab="notes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors tap-target">
           <i data-lucide="book-open" class="w-4 h-4 stroke-[1.75]"></i>
           <span>參考筆記</span>
@@ -353,6 +357,38 @@
         </div>
       </section>
 
+      <!-- ==================== TAB: DAILY MARKET HIGHLIGHTS ==================== -->
+      <section id="tab-daily" class="tab-panel hidden space-y-5">
+        <div class="card-surface rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-[10px] tracking-[0.18em] uppercase text-[var(--gold-accent)] font-semibold mb-1">DAILY MARKET BRIEF</div>
+            <h2 class="font-serif-display text-lg sm:text-xl font-bold">每日台股盤後重點</h2>
+            <p id="daily-brief-subtitle" class="text-xs text-[var(--text-muted)] mt-0.5 tabular-nums">彙整當日大盤走勢、法人籌碼與強弱族群</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex p-0.5 rounded-lg subtle-surface border border-[var(--border-color)]" id="daily-session-toggle">
+              <button data-session="pre" class="daily-session-btn px-3 py-1.5 rounded-md text-xs font-medium transition-colors tap-target">盤前重點</button>
+              <button data-session="post" class="daily-session-btn px-3 py-1.5 rounded-md text-xs font-medium transition-colors tap-target">盤後重點</button>
+            </div>
+            <select id="daily-date-select" class="px-3 py-2 rounded-lg subtle-surface border border-[var(--border-color)] text-xs font-medium tabular-nums tap-target"></select>
+            <button id="btn-fetch-twse-daily" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg btn-primary text-xs font-medium tap-target">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 stroke-[1.75]"></i>
+              <span>抓取最新盤後</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Market Metrics Strip -->
+        <div id="daily-metrics-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Structured Sections -->
+        <div id="daily-sections-wrap" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
       <!-- ==================== TAB 3: REFERENCE NOTES ==================== -->
       <section id="tab-notes" class="tab-panel hidden space-y-5">
         <div class="card-surface rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -484,7 +520,7 @@
 
   <!-- Mobile Bottom Navigation Bar -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-card)]/95 backdrop-blur-xl border-t border-[var(--border-color)] safe-bottom" aria-label="手機底部導覽">
-    <div class="grid grid-cols-4 h-16">
+    <div class="grid grid-cols-5 h-16">
       <button data-tab="watchlist" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium tap-target">
         <i data-lucide="layout-grid" class="w-5 h-5 stroke-[1.6]"></i>
         <span>總覽</span>
@@ -492,6 +528,10 @@
       <button data-tab="analysis" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium tap-target">
         <i data-lucide="activity" class="w-5 h-5 stroke-[1.6]"></i>
         <span>分析</span>
+      </button>
+      <button data-tab="daily" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium tap-target">
+        <i data-lucide="newspaper" class="w-5 h-5 stroke-[1.6]"></i>
+        <span>重點</span>
       </button>
       <button data-tab="notes" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium tap-target relative">
         <i data-lucide="book-open" class="w-5 h-5 stroke-[1.6]"></i>
@@ -677,6 +717,72 @@
       { code: '0050', name: '元大台灣50', baseClose: 205.5, prevClose: 215.0, open: 210.0, high: 211.5, low: 204.0, volume: 45800, drift: -0.0012 }
     ];
 
+    const DEFAULT_DAILY_BRIEFS = [
+      {
+        date: '2026/12/02',
+        title: '台積電獨撐難敵權值賣壓，台股震盪 1,771 點收黑',
+        taiexClose: '41,252.01',
+        taiexChange: '-288.03 (-0.69%)',
+        volume: '9,919 億元',
+        instTotal: '-10.61 億元',
+        instDetail: '外資 -2.67 億 · 投信 +49.01 億（連7買）· 自營商 -56.95 億',
+        breadth: '上漲 418 家 / 下跌 1,525 家（OTC -2.06%）',
+        overview: [
+          '受美股費半大漲 4.71%、台積電 ADR 上漲 3.54% 激勵，早盤一度大漲 1,115 點衝上 42,655.36 點，隨後高檔賣壓湧現，高低震盪高達 1,771 點。',
+          '終場收在 41,252.01 點，仍站穩 5 日線（40,474 點）與月線（40,498 點）之上；三大法人合計賣超 10.61 億元，僅投信持續站買方。'
+        ],
+        leaders: [
+          { name: '台積電 (2330)', note: '收 2,310 元 (+1.32%)，貢獻大盤約 242.5 點撐盤' },
+          { name: '創意 (3443)', note: '收 6,380 元 (+3.74%)，IP 族群逆勢走強' },
+          { name: '低軌衛星 / 燃料電池', note: '穩懋、燿華、兆赫、高力、康舒等題材股強攻漲停' },
+          { name: '貨櫃三雄', note: '萬海 (+3.96%)、陽明 (+0.88%)、長榮 (+0.79%) 逆勢收紅' }
+        ],
+        laggards: [
+          { name: '聯發科 (2454)', note: '收 3,925 元 (-5.65%)，壓抑大盤近 110 點' },
+          { name: 'AI 伺服器與電源', note: '台達電 (-3.43%)、川湖 (-8.67%)、緯穎 (-6.33%) 走弱' },
+          { name: '光學鏡頭', note: '大立光 (-7.36%)、玉晶光 (-6.90%) 買盤未能延續' }
+        ],
+        macroFocus: [
+          '今晚（12/02 21:15）美國公布 ADP 就業數據，本週五（12/04）公布 11 月非農就業報告，將牽動下週 Fed 利率決策預期。',
+          '觀察重點：大盤雖量縮震盪但仍守穩月線，後續留意權值股賣壓是否收斂及投信作帳延續性。'
+        ],
+        preMarket: {
+          title: '美股費半狂飆 4.71%、台積電 ADR 漲 3.54%，台指期夜盤勁揚 743 點',
+          metrics: [
+            { label: '費城半導體 (SOX)', val: '9,883.19', chg: '+444.48 (+4.71%)' },
+            { label: '那斯達克 (NASDAQ)', val: '24,800.05', chg: '+320.84 (+1.31%)' },
+            { label: '台積電 ADR (TSM)', val: '$378.32', chg: '+3.54% (ADR 溢價偏多)' },
+            { label: '台指期夜盤', val: '42,279', chg: '+743 (+1.79%)' }
+          ],
+          drivers: [
+            '美股四大指數 12/01 全數收紅：道瓊 +0.22%（50,935.33）、標普500 +0.81%（7,404.20），雙雙站回 200 日均線；科技與半導體領漲。',
+            'AI 晶片與半導體供應鏈全面反攻：AMD 飆漲 8.4%、美光 +5.96%、博通 +5.41%、輝達（NVDA）+2.70% 收 $156.67。',
+            '台股 ADR 同步強勢：台積電 ADR +3.54%、日月光 ADR +6.19%、聯電 ADR +5.94%，帶動台股開盤跳空偏多預期。'
+          ],
+          risks: [
+            '利率與殖利率壓力：美國 10 年期公債殖利率再度突破 5%，市場觀望本週 ADP 與週五非農就業數據對 Fed 利率決策的影響。',
+            '政策與聽證會變數：輝達執行長黃仁勳本週出席美國國會聽證會，美國晶片出口管制動向仍可能造成盤中劇烈震盪。',
+            '開高追價風險：前一日美股急彈帶動夜盤大漲後，需留意早盤開高是否遭遇獲利了結賣壓（實際盤中亦驗證開高走低）。'
+          ],
+          adrList: [
+            { name: '台積電 ADR (TSM)', note: '收 378.32 美元 (+3.54%)' },
+            { name: '日月光 ADR (ASX)', note: '收 35.33 美元 (+6.19%)' },
+            { name: '聯電 ADR (UMC)', note: '收 14.62 美元 (+5.94%)' },
+            { name: '輝達 (NVDA) / 超微 (AMD)', note: 'NVDA +2.70% · AMD +8.40%' }
+          ],
+          sources: [
+            { label: 'Newtalk 美股盤後', url: 'https://newtalk.tw/news/view/2026-12-02/1074889' },
+            { label: 'BigGo 財經夜盤整理', url: 'https://finance.biggo.com.tw/news/7f546e0a-83f8-4729-aa22-0f485fb1fa3b' },
+            { label: '經濟日報美股追蹤', url: 'https://money.udn.com/money/story/123398/9916626' }
+          ]
+        },
+        sources: [
+          { label: '經濟日報盤後報導', url: 'https://udn.com/news/story/7251/9915825' },
+          { label: '永豐金證券豐雲學堂', url: 'https://www.sinotrade.com.tw/richclub/MarketTrends/-1202%E5%8F%B0%E8%82%A1%E7%9B%A4%E5%BE%8C-%E5%8F%B0%E8%82%A1%E4%B8%8A%E4%B8%8B%E9%9C%87%E7%9B%AA%E9%80%BE1-700%E9%BB%9E%E6%94%B6%E9%BB%91-%E6%8A%95%E4%BF%A1%E9%80%A3%E7%BA%8C%E7%AC%AC7%E5%A4%A9%E8%B2%B7%E8%B6%85-%E6%8A%95%E6%9C%AC%E6%AF%94%E8%81%9A%E7%84%A6-%E4%B8%AD%E7%A0%82---%E6%98%87%E9%81%94%E7%A7%91---%E5%85%A8%E6%96%B0--6b0fdd8e21692a00c7e64e51' }
+        ]
+      }
+    ];
+
     const DEFAULT_NOTES = [
       {
         id: 'note_init_1',
@@ -712,7 +818,10 @@
         trend: -1,
         date: '2026/11/20'
       },
-      notes: []
+      notes: [],
+      dailyBriefs: DEFAULT_DAILY_BRIEFS,
+      selectedDailyDate: '2026/12/02',
+      dailySession: 'pre'
     };
 
     let charts = { price: null, rsi: null, kd: null, macd: null };
@@ -1237,6 +1346,7 @@
       renderMarketCard();
       renderWatchlist();
       renderAnalysis();
+      renderDailyBrief();
       renderNotes();
       renderSettings();
       updateBadges();
@@ -1543,6 +1653,204 @@
       });
     }
 
+    function renderDailyBrief() {
+      const sel = document.getElementById('daily-date-select');
+      if (!sel) return;
+      sel.innerHTML = state.dailyBriefs.map(b => `<option value="${b.date}">${b.date}</option>`).join('');
+      sel.value = state.selectedDailyDate;
+      const b = state.dailyBriefs.find(x => x.date === state.selectedDailyDate) || state.dailyBriefs[0];
+      if (!b) return;
+
+      document.querySelectorAll('.daily-session-btn').forEach(btn => {
+        const active = btn.dataset.session === state.dailySession;
+        btn.className = 'daily-session-btn px-3 py-1.5 rounded-md text-xs font-medium transition-colors tap-target ' +
+          (active ? 'bg-[var(--bg-card)] text-[var(--text-main)] shadow-xs' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]');
+      });
+
+      if (state.dailySession === 'pre' && b.preMarket) {
+        const pm = b.preMarket;
+        document.getElementById('daily-brief-subtitle').textContent = `${b.date} 盤前 · ${pm.title}`;
+        document.getElementById('daily-metrics-strip').innerHTML = pm.metrics.map(m => {
+          const isNeg = String(m.chg).trim().startsWith('-');
+          const c = isNeg
+            ? (state.twColorConvention ? 'text-[#2D7A5E] dark:text-[#5CB896]' : 'text-[#B9382C] dark:text-[#E06C60]')
+            : (state.twColorConvention ? 'text-[#B9382C] dark:text-[#E06C60]' : 'text-[#2D7A5E] dark:text-[#5CB896]');
+          return `
+            <div class="card-surface rounded-xl p-4">
+              <div class="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">${escapeHtml(m.label)}</div>
+              <div class="text-lg sm:text-xl font-semibold tabular-nums mt-1">${escapeHtml(m.val)}</div>
+              <div class="text-xs font-medium tabular-nums mt-0.5 ${c}">${escapeHtml(m.chg)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const pmSources = (pm.sources && pm.sources.length)
+          ? `<div class="pt-3 border-t border-[var(--border-color)] flex flex-wrap gap-3 text-xs">
+              ${pm.sources.map(src => `<a href="${src.url}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 text-[var(--text-muted)] hover:text-[var(--text-main)]">${src.label} ↗</a>`).join('')}
+             </div>`
+          : '';
+
+        document.getElementById('daily-sections-wrap').innerHTML = `
+          <div class="card-surface rounded-xl p-5 space-y-3">
+            <h3 class="font-semibold text-sm border-b border-[var(--border-color)] pb-2.5">美股收盤與帶動動能</h3>
+            <ul class="space-y-2 text-xs sm:text-sm leading-relaxed text-[var(--text-main)]">
+              ${pm.drivers.map(line => `<li class="flex gap-2"><span class="text-[var(--gold-accent)]">•</span><span>${escapeHtml(line)}</span></li>`).join('')}
+            </ul>
+            ${pmSources}
+          </div>
+
+          <div class="card-surface rounded-xl p-5 space-y-3">
+            <h3 class="font-semibold text-sm border-b border-[var(--border-color)] pb-2.5">盤前拖累與震盪風險</h3>
+            <ul class="space-y-2 text-xs sm:text-sm leading-relaxed text-[var(--text-main)]">
+              ${pm.risks.map(line => `<li class="flex gap-2"><span class="text-[var(--gold-accent)]">•</span><span>${escapeHtml(line)}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="card-surface rounded-xl p-5 space-y-3 lg:col-span-2">
+            <h3 class="font-semibold text-sm border-b border-[var(--border-color)] pb-2.5">台股 ADR 與美股半導體指標</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 divide-y sm:divide-y-0 divide-[var(--border-color)] text-xs sm:text-sm">
+              ${pm.adrList.map(item => `
+                <div class="py-2 flex items-center justify-between border-b border-[var(--border-color)]">
+                  <span class="font-medium">${escapeHtml(item.name)}</span>
+                  <span class="text-xs text-[var(--text-muted)] tabular-nums">${escapeHtml(item.note)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('daily-brief-subtitle').textContent = `${b.date} 盤後 · ${b.title}`;
+
+      const isNeg = String(b.taiexChange).trim().startsWith('-');
+      const chgColor = isNeg
+        ? (state.twColorConvention ? 'text-[#2D7A5E] dark:text-[#5CB896]' : 'text-[#B9382C] dark:text-[#E06C60]')
+        : (state.twColorConvention ? 'text-[#B9382C] dark:text-[#E06C60]' : 'text-[#2D7A5E] dark:text-[#5CB896]');
+
+      document.getElementById('daily-metrics-strip').innerHTML = `
+        <div class="card-surface rounded-xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">加權收盤</div>
+          <div class="text-lg sm:text-xl font-semibold tabular-nums mt-1">${b.taiexClose}</div>
+          <div class="text-xs font-medium tabular-nums mt-0.5 ${chgColor}">${b.taiexChange}</div>
+        </div>
+        <div class="card-surface rounded-xl p-4">
+          <div class="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">成交金額</div>
+          <div class="text-lg sm:text-xl font-semibold tabular-nums mt-1">${b.volume}</div>
+          <div class="text-[11px] text-[var(--text-muted)] mt-0.5">${b.breadth}</div>
+        </div>
+        <div class="card-surface rounded-xl p-4 col-span-2">
+          <div class="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">三大法人合計買賣超</div>
+          <div class="text-lg sm:text-xl font-semibold tabular-nums mt-1">${b.instTotal}</div>
+          <div class="text-xs text-[var(--text-muted)] mt-0.5">${b.instDetail}</div>
+        </div>
+      `;
+
+      const sourcesHtml = (b.sources && b.sources.length)
+        ? `<div class="pt-3 border-t border-[var(--border-color)] flex flex-wrap gap-3 text-xs">
+            ${b.sources.map(src => `<a href="${src.url}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 text-[var(--text-muted)] hover:text-[var(--text-main)]">${src.label} ↗</a>`).join('')}
+           </div>`
+        : '';
+
+      document.getElementById('daily-sections-wrap').innerHTML = `
+        <div class="card-surface rounded-xl p-5 space-y-3">
+          <h3 class="font-semibold text-sm border-b border-[var(--border-color)] pb-2.5">盤勢重點脈絡</h3>
+          <ul class="space-y-2 text-xs sm:text-sm leading-relaxed text-[var(--text-main)]">
+            ${b.overview.map(line => `<li class="flex gap-2"><span class="text-[var(--gold-accent)]">•</span><span>${escapeHtml(line)}</span></li>`).join('')}
+          </ul>
+          ${sourcesHtml}
+        </div>
+
+        <div class="card-surface rounded-xl p-5 space-y-3">
+          <h3 class="font-semibold text-sm border-b border-[var(--border-color)] pb-2.5">國際與後續關注</h3>
+          <ul class="space-y-2 text-xs sm:text-sm leading-relaxed text-[var(--text-main)]">
+            ${b.macroFocus.map(line => `<li class="flex gap-2"><span class="text-[var(--gold-accent)]">•</span><span>${escapeHtml(line)}</span></li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="card-surface rounded-xl p-5 space-y-3">
+          <h3 class="font-semibold text-sm border-b border-[var(--border-color)] pb-2.5">撐盤與逆勢強勢焦點</h3>
+          <div class="divide-y divide-[var(--border-color)] text-xs sm:text-sm">
+            ${b.leaders.map(item => `
+              <div class="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <span class="font-medium">${escapeHtml(item.name)}</span>
+                <span class="text-xs text-[var(--text-muted)]">${escapeHtml(item.note)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card-surface rounded-xl p-5 space-y-3">
+          <h3 class="font-semibold text-sm border-b border-[var(--border-color)] pb-2.5">壓盤與轉弱族群</h3>
+          <div class="divide-y divide-[var(--border-color)] text-xs sm:text-sm">
+            ${b.laggards.map(item => `
+              <div class="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <span class="font-medium">${escapeHtml(item.name)}</span>
+                <span class="text-xs text-[var(--text-muted)]">${escapeHtml(item.note)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function fetchTwseDailySummary() {
+      showToast('正在查詢最新台股盤後指數與三大法人...');
+      try {
+        const [idxResp, bfiResp] = await Promise.all([
+          fetch('https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX'),
+          fetch('https://openapi.twse.com.tw/v1/exchangeReport/BFI82U')
+        ]);
+        if (!idxResp.ok || !bfiResp.ok) throw new Error('TWSE OpenAPI unavailable');
+        const idxData = await idxResp.json();
+        const bfiData = await bfiResp.json();
+        const taiex = Array.isArray(idxData) ? idxData.find(x => x['指數'] && x['指數'].includes('發行量加權股價指數')) : null;
+        if (!taiex) throw new Error('TAIEX missing');
+
+        const todayStr = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        const chgSign = taiex['漲跌'] === '-' ? '-' : '+';
+        const chgText = `${chgSign}${taiex['漲跌點數']} (${chgSign}${taiex['漲跌百分比']}%)`;
+
+        let instLines = [];
+        if (Array.isArray(bfiData)) {
+          bfiData.forEach(row => {
+            if (row['單位名稱'] && row['買賣差額']) {
+              const valYi = (Number(String(row['買賣差額']).replace(/,/g, '')) / 1e8).toFixed(2);
+              instLines.push(`${row['單位名稱']} ${valYi} 億`);
+            }
+          });
+        }
+
+        const newBrief = {
+          date: todayStr,
+          title: '證交所官方盤後即時同步摘要',
+          taiexClose: taiex['收盤指數'],
+          taiexChange: chgText,
+          volume: '依盤後公告',
+          instTotal: instLines.find(x => x.includes('合計')) || '請見明細',
+          instDetail: instLines.filter(x => !x.includes('合計')).slice(0, 3).join(' · ') || '官方數據更新',
+          breadth: '來源：TWSE OpenAPI',
+          overview: [
+            `加權指數最新收盤 ${taiex['收盤指數']} 點（${chgText}）。`,
+            `法人籌碼統計：${instLines.join('；') || '暫無明細'}。`
+          ],
+          leaders: [{ name: '強勢族群', note: '可搭配「自選總覽」與新聞來源交叉比對' }],
+          laggards: [{ name: '弱勢族群', note: '請留意跌破 MA20 與量縮個股' }],
+          macroFocus: ['此筆資料為直接向臺灣證券交易所 OpenAPI 同步之最新盤後數據。'],
+          sources: [{ label: 'TWSE 臺灣證券交易所', url: 'https://www.twse.com.tw/' }]
+        };
+
+        const idx = state.dailyBriefs.findIndex(b => b.date === todayStr);
+        if (idx >= 0) state.dailyBriefs[idx] = newBrief;
+        else state.dailyBriefs.unshift(newBrief);
+        state.selectedDailyDate = todayStr;
+        renderDailyBrief();
+        showToast('已同步最新盤後指數與法人數據');
+      } catch (e) {
+        showToast('目前無法直接取得證交所即時連線，維持顯示已收錄之盤後重點');
+      }
+    }
+
     function renderNotes() {
       document.querySelectorAll('.note-filter-pill').forEach(btn => {
         const active = btn.dataset.notefilter === state.noteFilter;
@@ -1664,6 +1972,22 @@
       document.getElementById('btn-refresh-mobile').addEventListener('click', () => refreshAllData(true));
       document.getElementById('btn-refresh-desktop').addEventListener('click', () => refreshAllData(true));
       document.getElementById('btn-close-banner').addEventListener('click', hideBanner);
+
+      document.getElementById('daily-session-toggle').addEventListener('click', (e) => {
+        const btn = e.target.closest('.daily-session-btn');
+        if (!btn) return;
+        state.dailySession = btn.dataset.session;
+        renderDailyBrief();
+      });
+
+      document.getElementById('daily-date-select').addEventListener('change', (e) => {
+        state.selectedDailyDate = e.target.value;
+        renderDailyBrief();
+      });
+
+      document.getElementById('btn-fetch-twse-daily').addEventListener('click', () => {
+        fetchTwseDailySummary();
+      });
 
       document.getElementById('search-input').addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
