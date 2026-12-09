@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>台股投資參考 | Private Market Ledger</title>
+  <title>阿彬投資參考 | Private Market Ledger</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -373,7 +373,7 @@
             <select id="daily-date-select" class="px-3 py-2 rounded-lg subtle-surface border border-[var(--border-color)] text-xs font-medium tabular-nums tap-target"></select>
             <button id="btn-fetch-twse-daily" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg btn-primary text-xs font-medium tap-target">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5 stroke-[1.75]"></i>
-              <span>抓取最新盤後</span>
+              <span>更新今日重點</span>
             </button>
           </div>
         </div>
@@ -719,6 +719,67 @@
 
     const DEFAULT_DAILY_BRIEFS = [
       {
+        date: '2026/12/09',
+        title: 'Fed 決策前夕觀望濃，台股量縮跌 343 點收 38,633 點',
+        taiexClose: '38,633.29',
+        taiexChange: '-343.52 (-0.88%)',
+        volume: '5,395 億元',
+        instTotal: '盤後統計更新中',
+        instDetail: '前日(12/08)三大法人合計賣超 282.13 億（外資 -249.46 億、投信 -50.83 億）',
+        breadth: '上漲 302 家 / 下跌 711 家 / 持平 92 家',
+        overview: [
+          '美聯準會（FOMC）利率決策前夕市場觀望氣氛濃厚，台股開低震盪，盤中一度跌逾 480 點回測 38,323 點，終場收 38,633.29 點（-343.52 點），成交量縮至 5,395 億元。',
+          '類股方面，油電燃氣 (-3.88%)、電子零組件 (-2.11%)、金融 (-1.19%) 走弱；網通 (+3.37%) 與塑膠 (+1.38%) 逆勢抗跌。'
+        ],
+        leaders: [
+          { name: '智邦 (2345)', note: '逆勢大漲 9.93%，領漲網通族群' },
+          { name: '網通與塑膠類股', note: '網通類股上漲 3.37%、塑膠類股上漲 1.38% 表現抗跌' },
+          { name: '強勢個股', note: '裕慶-KY、健鼎、泰合、微程式等列居漲幅前段班' }
+        ],
+        laggards: [
+          { name: '台積電 (2330)', note: '尾盤略為拉抬，終場收 2,120 元 (-0.46%)' },
+          { name: '聯發科 (2454) / 南亞科 (2408)', note: '分別下跌 4.50% 與 4.26%，電子權值承壓' },
+          { name: '台塑化 (6505)', note: '下跌 4.46%，拖累油電燃氣族群' }
+        ],
+        macroFocus: [
+          '明晨聯準會（Fed）將公布利率決策及主席記者會談話，將左右全球科技股與外資後續動向。',
+          '美國擴大收緊半導體出口管制衝擊中國車用晶片供應鏈，持續關注對先進製程與 AI 族群之影響。'
+        ],
+        preMarket: {
+          title: '美股軟體資安領漲那指 +0.84%，費半與台積電 ADR 逆勢收黑',
+          metrics: [
+            { label: '費城半導體 (SOX)', val: '8,933.82', chg: '-58.02 (-0.65%)' },
+            { label: '那斯達克 (NASDAQ)', val: '24,026.10', chg: '+200.07 (+0.84%)' },
+            { label: '台積電 ADR (TSM)', val: '$337.64', chg: '-0.93%' },
+            { label: '台指期夜盤', val: '38,876', chg: '-101 (-0.26%)' }
+          ],
+          drivers: [
+            '12/08 美股走勢分歧：道瓊 +0.63%（50,738.80）、標普500 +0.48%（7,257.08）、那斯達克 +0.84%，主要由微軟 (+3.99%)、IBM (+6.76%) 與資安股領漲。',
+            '新思科技盤後財報優於預期走高 (+6.91%)，稍微緩和部分科技股情緒。'
+          ],
+          risks: [
+            '半導體族群依舊承壓：費半開高走低收跌 0.65%，輝達（NVDA）跌 0.77% 收 $129.86，台積電 ADR 跌 0.93%，台指期夜盤小跌 101 點。',
+            '地緣與管制雙重變數：荷姆茲海峽外傳 LNG 船遇襲，且美方對晶片轉運與出口管制疑慮持續壓抑 AI 硬體鏈。',
+            '等待 FOMC 會議結果：市場靜待聯準會利率決策與點陣圖方向，短線成交量易呈觀望縮減。'
+          ],
+          adrList: [
+            { name: '台積電 ADR (TSM)', note: '收 337.64 美元 (-0.93%)' },
+            { name: '日月光 ADR (ASX)', note: '下跌 0.28%' },
+            { name: '聯電 ADR (UMC)', note: '上漲 0.53%' },
+            { name: '輝達 (NVDA) / 微軟 (MSFT)', note: 'NVDA -0.77% · MSFT +3.99%' }
+          ],
+          sources: [
+            { label: '經濟日報 12/9 盤前分析', url: 'https://money.udn.com/money/story/5607/9928622' },
+            { label: '口袋證券美股焦點', url: 'https://www.pocket.tw/school/articles/article-mxfl3fx8/' },
+            { label: 'BigGo 財經美股收盤', url: 'https://finance.biggo.com.tw/news/3f21c37c-a4f1-4ec1-ae77-87173a26f850' }
+          ]
+        },
+        sources: [
+          { label: '中央社 12/9 台股收盤', url: 'https://www.cna.com.tw/news/afe/202612090135.aspx' },
+          { label: '經濟日報 12/9 收盤整理', url: 'https://money.udn.com/money/story/12509/9929528' }
+        ]
+      },
+      {
         date: '2026/12/02',
         title: '台積電獨撐難敵權值賣壓，台股震盪 1,771 點收黑',
         taiexClose: '41,252.01',
@@ -820,7 +881,7 @@
       },
       notes: [],
       dailyBriefs: DEFAULT_DAILY_BRIEFS,
-      selectedDailyDate: '2026/12/02',
+      selectedDailyDate: '2026/12/09',
       dailySession: 'pre'
     };
 
@@ -838,6 +899,14 @@
           state.gasUrl = parsed.gasUrl || '';
           state.watchlist = Array.isArray(parsed.watchlist) && parsed.watchlist.length ? parsed.watchlist : DEFAULT_STOCKS.map(s => ({ code: s.code, name: s.name }));
           state.notes = Array.isArray(parsed.notes) ? parsed.notes : DEFAULT_NOTES;
+          if (Array.isArray(parsed.dailyBriefs) && parsed.dailyBriefs.length) {
+            const map = new Map();
+            [...parsed.dailyBriefs, ...DEFAULT_DAILY_BRIEFS].forEach(b => {
+              if (b && b.date && !map.has(b.date)) map.set(b.date, b);
+            });
+            state.dailyBriefs = Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+            state.selectedDailyDate = state.dailyBriefs[0].date;
+          }
           if (parsed.selectedCode) state.selectedCode = parsed.selectedCode;
         } else {
           state.watchlist = DEFAULT_STOCKS.map(s => ({ code: s.code, name: s.name }));
@@ -858,6 +927,7 @@
           gasUrl: state.gasUrl,
           watchlist: state.watchlist,
           notes: state.notes,
+          dailyBriefs: state.dailyBriefs.slice(0, 14),
           selectedCode: state.selectedCode
         }));
       } catch (e) {}
@@ -1393,6 +1463,10 @@
       if (tabName === 'analysis') {
         setTimeout(() => renderAnalysisCharts(), 40);
       }
+      if (tabName === 'daily' && !dailyAutoFetchedThisSession) {
+        dailyAutoFetchedThisSession = true;
+        fetchTwseDailySummary(true);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1794,60 +1868,139 @@
       `;
     }
 
-    async function fetchTwseDailySummary() {
-      showToast('正在查詢最新台股盤後指數與三大法人...');
+    let dailyAutoFetchedThisSession = false;
+
+    async function fetchGoogleNewsRss(query) {
       try {
-        const [idxResp, bfiResp] = await Promise.all([
-          fetch('https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX'),
-          fetch('https://openapi.twse.com.tw/v1/exchangeReport/BFI82U')
+        const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        const resp = await fetch(apiUrl);
+        if (!resp.ok) return [];
+        const json = await resp.json();
+        if (json.status === 'ok' && Array.isArray(json.items)) {
+          return json.items.slice(0, 6).map(it => ({
+            title: String(it.title || '').replace(/\s*-\s*[^-]+$/, '').trim(),
+            source: (String(it.title || '').match(/\s*-\s*([^-]+)$/) || [])[1] || '財經新聞',
+            link: it.link,
+            pubDate: it.pubDate
+          }));
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    async function fetchTwseDailySummary(silent = false) {
+      if (!silent) showToast('正在自動抓取今日最新指數、法人與盤前盤後新聞...');
+      const end = new Date().toISOString().slice(0, 10);
+      const startObj = new Date();
+      startObj.setDate(startObj.getDate() - 14);
+      const start = startObj.toISOString().slice(0, 10);
+
+      let latestDate = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      let taiexClose = '--';
+      let taiexChange = '--';
+      let volumeText = '依盤後公告';
+      let instTotal = '統計更新中';
+      let instDetail = '外資、投信、自營商盤後數據';
+
+      try {
+        const [taiexRes, instRes, postNewsRes, preNewsRes] = await Promise.allSettled([
+          fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=TAIEX&start_date=${start}&end_date=${end}`).then(r => r.json()),
+          fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockTotalInstitutionalInvestors&start_date=${start}&end_date=${end}`).then(r => r.json()),
+          fetchGoogleNewsRss('台股 收盤 三大法人 when:1d'),
+          fetchGoogleNewsRss('美股 費半 台積電ADR when:1d')
         ]);
-        if (!idxResp.ok || !bfiResp.ok) throw new Error('TWSE OpenAPI unavailable');
-        const idxData = await idxResp.json();
-        const bfiData = await bfiResp.json();
-        const taiex = Array.isArray(idxData) ? idxData.find(x => x['指數'] && x['指數'].includes('發行量加權股價指數')) : null;
-        if (!taiex) throw new Error('TAIEX missing');
 
-        const todayStr = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
-        const chgSign = taiex['漲跌'] === '-' ? '-' : '+';
-        const chgText = `${chgSign}${taiex['漲跌點數']} (${chgSign}${taiex['漲跌百分比']}%)`;
+        let gotAnyLive = false;
 
-        let instLines = [];
-        if (Array.isArray(bfiData)) {
-          bfiData.forEach(row => {
-            if (row['單位名稱'] && row['買賣差額']) {
-              const valYi = (Number(String(row['買賣差額']).replace(/,/g, '')) / 1e8).toFixed(2);
-              instLines.push(`${row['單位名稱']} ${valYi} 億`);
-            }
-          });
+        if (taiexRes.status === 'fulfilled' && taiexRes.value?.status === 200 && Array.isArray(taiexRes.value.data) && taiexRes.value.data.length >= 2) {
+          const rows = taiexRes.value.data;
+          const last = rows[rows.length - 1];
+          const prev = rows[rows.length - 2];
+          latestDate = last.date.replace(/-/g, '/');
+          const c = Number(last.close);
+          const p = Number(prev.close);
+          const diff = c - p;
+          const pct = p ? (diff / p) * 100 : 0;
+          const sign = diff > 0 ? '+' : '';
+          taiexClose = c.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          taiexChange = `${sign}${diff.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
+          if (last.Trading_money) {
+            volumeText = `${(Number(last.Trading_money) / 1e8).toFixed(0)} 億元`;
+          }
+          gotAnyLive = true;
         }
 
+        if (instRes.status === 'fulfilled' && instRes.value?.status === 200 && Array.isArray(instRes.value.data) && instRes.value.data.length) {
+          const rows = instRes.value.data;
+          const targetDate = rows[rows.length - 1].date;
+          const dayRows = rows.filter(r => r.date === targetDate);
+          let sumDiff = 0;
+          const parts = [];
+          dayRows.forEach(r => {
+            const netYi = (Number(r.buy) - Number(r.sell)) / 1e8;
+            if (r.name === 'Foreign_Investor') { parts.push(`外資 ${netYi >= 0 ? '+' : ''}${netYi.toFixed(2)} 億`); sumDiff += netYi; }
+            if (r.name === 'Investment_Trust') { parts.push(`投信 ${netYi >= 0 ? '+' : ''}${netYi.toFixed(2)} 億`); sumDiff += netYi; }
+            if (r.name === 'Dealer_self' || r.name === 'Dealer_Hedging') { sumDiff += netYi; }
+          });
+          if (parts.length) {
+            instTotal = `${sumDiff >= 0 ? '+' : ''}${sumDiff.toFixed(2)} 億元`;
+            instDetail = parts.join(' · ');
+            gotAnyLive = true;
+          }
+        }
+
+        const postNews = (postNewsRes.status === 'fulfilled' && Array.isArray(postNewsRes.value)) ? postNewsRes.value : [];
+        const preNews = (preNewsRes.status === 'fulfilled' && Array.isArray(preNewsRes.value)) ? preNewsRes.value : [];
+        if (postNews.length || preNews.length) gotAnyLive = true;
+
+        if (!gotAnyLive) throw new Error('No live data available');
+
+        const existing = state.dailyBriefs.find(b => b.date === latestDate);
         const newBrief = {
-          date: todayStr,
-          title: '證交所官方盤後即時同步摘要',
-          taiexClose: taiex['收盤指數'],
-          taiexChange: chgText,
-          volume: '依盤後公告',
-          instTotal: instLines.find(x => x.includes('合計')) || '請見明細',
-          instDetail: instLines.filter(x => !x.includes('合計')).slice(0, 3).join(' · ') || '官方數據更新',
-          breadth: '來源：TWSE OpenAPI',
-          overview: [
-            `加權指數最新收盤 ${taiex['收盤指數']} 點（${chgText}）。`,
-            `法人籌碼統計：${instLines.join('；') || '暫無明細'}。`
-          ],
-          leaders: [{ name: '強勢族群', note: '可搭配「自選總覽」與新聞來源交叉比對' }],
-          laggards: [{ name: '弱勢族群', note: '請留意跌破 MA20 與量縮個股' }],
-          macroFocus: ['此筆資料為直接向臺灣證券交易所 OpenAPI 同步之最新盤後數據。'],
-          sources: [{ label: 'TWSE 臺灣證券交易所', url: 'https://www.twse.com.tw/' }]
+          date: latestDate,
+          title: postNews[0]?.title || existing?.title || `${latestDate} 台股盤後即時摘要`,
+          taiexClose: taiexClose !== '--' ? taiexClose : (existing?.taiexClose || '--'),
+          taiexChange: taiexChange !== '--' ? taiexChange : (existing?.taiexChange || '--'),
+          volume: volumeText !== '依盤後公告' ? volumeText : (existing?.volume || '依盤後公告'),
+          instTotal: instTotal !== '統計更新中' ? instTotal : (existing?.instTotal || '統計更新中'),
+          instDetail: instDetail !== '外資、投信、自營商盤後數據' ? instDetail : (existing?.instDetail || ''),
+          breadth: existing?.breadth || '即時新聞與 FinMind 同步',
+          overview: postNews.length
+            ? postNews.slice(0, 4).map(n => `【${n.source}】${n.title}`)
+            : (existing?.overview || ['暫無最新盤後新聞標題']),
+          leaders: existing?.leaders || [{ name: '焦點新聞追蹤', note: '點擊下方新聞來源閱讀完整個股表現' }],
+          laggards: existing?.laggards || [{ name: '籌碼與權值觀察', note: '可搭配「自選總覽」檢視個股位階' }],
+          macroFocus: preNews.length
+            ? preNews.slice(0, 3).map(n => `【${n.source}】${n.title}`)
+            : (existing?.macroFocus || ['關注美股與聯準會最新動向']),
+          preMarket: {
+            title: preNews[0]?.title || existing?.preMarket?.title || '美股與台積電 ADR 最新盤前焦點',
+            metrics: existing?.preMarket?.metrics || [
+              { label: '資料來源', val: 'Google News', chg: '過去24小時即時頭條' },
+              { label: '美股焦點', val: 'SOX / NASDAQ', chg: '請見下方頭條摘要' },
+              { label: 'ADR 觀察', val: 'TSM', chg: '請見下方頭條摘要' },
+              { label: '大盤基準', val: taiexClose, chg: taiexChange }
+            ],
+            drivers: preNews.length
+              ? preNews.slice(0, 4).map(n => `【${n.source}】${n.title}`)
+              : (existing?.preMarket?.drivers || ['暫無最新美股新聞頭條']),
+            risks: existing?.preMarket?.risks || ['請留意盤中量能變化與美股期指即時波動。'],
+            adrList: existing?.preMarket?.adrList || [{ name: '即時美股與 ADR 新聞', note: '點擊下方連結查看完整報價' }],
+            sources: preNews.slice(0, 3).map(n => ({ label: n.source, url: n.link }))
+          },
+          sources: postNews.slice(0, 3).map(n => ({ label: n.source, url: n.link }))
         };
 
-        const idx = state.dailyBriefs.findIndex(b => b.date === todayStr);
+        const idx = state.dailyBriefs.findIndex(b => b.date === latestDate);
         if (idx >= 0) state.dailyBriefs[idx] = newBrief;
         else state.dailyBriefs.unshift(newBrief);
-        state.selectedDailyDate = todayStr;
+        state.selectedDailyDate = latestDate;
+        saveState();
         renderDailyBrief();
-        showToast('已同步最新盤後指數與法人數據');
+        if (!silent) showToast(`已更新 ${latestDate} 最新重點與新聞`);
       } catch (e) {
-        showToast('目前無法直接取得證交所即時連線，維持顯示已收錄之盤後重點');
+        if (!silent) showToast('目前無法取得即時新聞與行情連線，維持顯示已收錄之重點');
       }
     }
 
